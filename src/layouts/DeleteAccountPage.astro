@@ -1,0 +1,78 @@
+---
+// قالب موحّد لصفحة حذف الحساب. الواجهة واحدة في الموقعين؛ منطق الحذف (slot "web") خاص بكل موقع.
+import Base from './Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import '../styles/kit.css';
+import '../styles/brand.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;
+  heading?: string;
+  updated?: string;
+  /** فقرة تمهيدية (HTML) */
+  intro: string;
+  /** شرح الحذف من داخل التطبيق (HTML) */
+  inApp: string;
+  /** شرح الحذف عبر البريد (HTML) */
+  email: string;
+  /** ما الذي يُحذف (عناصر HTML) */
+  deleted: string[];
+  /** ما الذي قد نحتفظ به (HTML) */
+  kept: string;
+  /** ملاحظات ومدة التنفيذ (عناصر HTML) */
+  notes: string[];
+}
+const {
+  title, description, canonical, heading = 'حذف الحساب وبياناته', updated,
+  intro, inApp, email, deleted, kept, notes,
+} = Astro.props;
+---
+<Base title={title} description={description} canonical={canonical}>
+  <SiteHeader current="delete-account.html" />
+  <section class="page-hero">
+    <div class="container">
+      <h1>{heading}</h1>
+      {updated && <p class="updated">{updated}</p>}
+    </div>
+  </section>
+  <main class="container page-body">
+    <p class="lead" set:html={intro} />
+
+    <section class="card">
+      <div class="card-head"><span class="card-num">1</span><h2>من الموقع مباشرة</h2></div>
+      <slot name="web" />
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span class="card-num">2</span><h2>من داخل التطبيق</h2></div>
+      <div class="card-body" set:html={inApp} />
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span class="card-num">3</span><h2>عبر البريد الإلكتروني</h2></div>
+      <div class="card-body" set:html={email} />
+    </section>
+
+    <div class="info-grid">
+      <section class="card">
+        <h2 class="card-title">ما الذي يُحذف</h2>
+        <ul>{deleted.map((d) => <li set:html={d} />)}</ul>
+      </section>
+      <section class="card">
+        <h2 class="card-title">ما الذي قد نحتفظ به</h2>
+        <div class="card-body" set:html={kept} />
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 class="card-title">ملاحظات</h2>
+      <ul>{notes.map((n) => <li set:html={n} />)}</ul>
+    </section>
+
+    <p class="more">لمزيد من التفاصيل عن البيانات التي نجمعها راجع <a href="privacy-policy.html">سياسة الخصوصية</a>.</p>
+  </main>
+  <SiteFooter />
+</Base>

@@ -1,0 +1,17 @@
+/* هوية مقضي: أخضر */
+:root {
+  --bg: #F7F9F7; --surface: #FFFFFF; --text: #202B25; --muted: #5E6B63;
+  --line: #E0E8E2; --line-strong: #C5D2CA;
+  --brand: #176B45; --on-brand: #FFFFFF; --accent: #176B45; --rule: #8FDCB3;
+  --danger: #B3261E; --danger-ink: #8F1E18; --danger-bg: #FBEAE8;
+  --ok-ink: #1E6B34; --ok-bg: #E4F3E9; --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0F1512; --surface: #16201B; --text: #E6EEE9; --muted: #9AA8A0;
+    --line: #25302A; --line-strong: #34423A;
+    --brand: #176B45; --on-brand: #FFFFFF; --accent: #3DB27A; --rule: #8FDCB3;
+    --danger: #C93B31; --danger-ink: #F3B1AC; --danger-bg: #2A1513;
+    --ok-ink: #8FD3A4; --ok-bg: #12261A;
+  }
+}

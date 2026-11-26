@@ -1,0 +1,20 @@
+---
+import Wordmark from './Wordmark.astro';
+import { brand } from '../brand';
+import { legalLinks } from '../nav';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container">
+    <Wordmark />
+    <p class="foot-links">
+      <a href="index.html">الرئيسية</a>
+      {legalLinks.map((l) => (<><span aria-hidden="true">·</span><a href={l.href}>{l.label}</a></>))}
+    </p>
+    <p class="foot-links">
+      <a href="partner-privacy-policy.html">خصوصية تطبيق الشركاء</a><span aria-hidden="true">·</span><a href="partner-terms.html">شروط تطبيق الشركاء</a>
+    </p>
+    <p class="foot-mail">للتواصل: <a href={`mailto:${brand.email}`}>{brand.email}</a></p>
+    <p class="foot-copy">© {year} {brand.name}. جميع الحقوق محفوظة.</p>
+  </div>
+</footer>

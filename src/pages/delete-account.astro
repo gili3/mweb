@@ -1,0 +1,103 @@
+---
+import DeleteAccountPage from '../layouts/DeleteAccountPage.astro';
+---
+<DeleteAccountPage
+  title="حذف الحساب — مقضي"
+  description="كيفية حذف حساب مقضي وبياناته من الموقع أو من داخل التطبيق أو عبر البريد."
+  canonical="delete-account.html"
+  updated={"آخر تحديث: 23 نوفمبر 2026"}
+  intro={"تشرح هذه الصفحة كيف تطلب حذف حسابك وبياناتك في تطبيقي «مقضي» (زبائن) و«مقضي للشركاء» (تجار ومناديب وإدارة)."}
+  inApp={"<p>افتح التطبيق ثم الملف الشخصي ثم «حذف حسابي». يُنفَّذ الحذف فورًا ونهائيًا ولا يمكن التراجع عنه. لا يمكن الحذف مع وجود طلب مفتوح.</p>"}
+  email={"<ol>\n<li>أرسل بريدًا إلى <a href=\"mailto:Yxr.249@gmail.com?subject=طلب حذف حساب مقضي\">Yxr.249@gmail.com</a> بعنوان: <b>طلب حذف حساب مقضي</b>.</li>\n<li>اكتب فيه اسم التطبيق (مقضي أو مقضي للشركاء)، والبريد الإلكتروني للحساب الذي تستخدمه في التطبيق. أرسل الطلب من البريد نفسه ليتحقق فريقنا من ملكيتك للحساب.</li>\n<li>نردّ لتأكيد الاستلام، وننفذ الحذف فور التحقق من هويتك.</li>\n</ol>"}
+  deleted={["ملفك الشخصي: الاسم والبريد الإلكتروني ومعرّف المستخدم.", "العنوان المحفوظ، ورقم الهاتف إن وُجد.", "رسائل الدردشة التي أرسلتها، وكامل محادثات طلباتك.", "تعليقات التقييم التي كتبتها، بما فيها نسخها الظاهرة في صفحات المتاجر. تبقى نجوم التقييم مجهولة الهوية ضمن متوسط المتجر.", "رمز الإشعارات المرتبط بأجهزتك.", "صور إيصالات التحويل التي رفعتها.", "اسمك وعنوان التوصيل داخل طلباتك السابقة (تُستبدل بعبارة «حساب محذوف»).", "حسابك في نظام المصادقة، فلا يمكنك تسجيل الدخول به بعد الحذف."]}
+  kept={"<p>السجلات المالية المرتبطة بالطلبات المنفذة (مثل المبالغ والتواريخ وحالة الدفع) قد نحتفظ بها لأغراض المحاسبة ومنع الاحتيال والالتزامات القانونية، لأن القيود المالية لا تُعدَّل ولا تُحذف. وعند الاحتفاظ بها نزيل منها بياناتك الشخصية أو نفصلها عن هويتك قدر الإمكان. نحتفظ بها المدة اللازمة للمحاسبة والالتزامات القانونية فقط.</p>"}
+  notes={["يمكنك إلغاء الحذف المجدول قبل موعده. بعد تنفيذ الحذف يصبح نهائيًا ولا يمكن التراجع عنه، وتفقد سجل طلباتك.", "صور المنتجات التي يرفعها التجار تتبع المتجر لا الشخص، فتبقى مع المتجر.", "إن كان لديك طلب مفتوح فسننتظر اكتماله أو إلغاءه قبل الحذف.", "لطلب نسخة من بياناتك قبل الحذف اذكر ذلك في بريدك."]}
+>
+  <Fragment slot="web">
+    <p>سجّل الدخول بالحساب نفسه المستخدم في التطبيق (Google أو البريد وكلمة السر)، ثم اطلب الحذف. يُنفَّذ الحذف فورًا ونهائيًا ولا يمكن التراجع عنه.</p>
+    <p id="st" class="status-line" role="status"></p>
+
+    <div id="mail">
+      <div class="field">
+        <label for="em">البريد الإلكتروني</label>
+        <input id="em" type="email" autocomplete="username" inputmode="email" dir="ltr" />
+      </div>
+      <div class="field">
+        <label for="pw">كلمة السر</label>
+        <input id="pw" type="password" autocomplete="current-password" dir="ltr" />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" id="bmail">دخول بالبريد</button>
+        <button class="btn btn-ghost" type="button" id="breset">نسيت كلمة السر؟</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" type="button" id="bin">أو الدخول بـ Google</button>
+      <button class="btn btn-danger" type="button" id="bdel" hidden>طلب حذف حسابي</button>
+      <button class="btn btn-ghost" type="button" id="bcan" hidden>إلغاء الحذف المجدول</button>
+      <button class="btn btn-ghost" type="button" id="bout" hidden>تسجيل الخروج</button>
+    </div>
+
+<script is:inline type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+
+const app = initializeApp({ apiKey: "AIzaSyDIhH7VaUuTUfgtMV5i6_O3czR9vVa30Sg", authDomain: "maqdi-19689.firebaseapp.com", projectId: "maqdi-19689" });
+const auth = getAuth(app);
+const db = getFirestore(app);
+const fns = getFunctions(app, "europe-west3");
+const $ = (id) => document.getElementById(id);
+const say = (t) => { $("st").textContent = t; };
+const ERR = {
+  open_orders_block_deletion: "لديك طلبات مفتوحة. انتظر اكتمالها أو إلغاءها ثم أعد المحاولة.",
+  admin_cannot_delete: "حساب الأدمن لا يُحذف من هنا. اطلب من أدمن آخر سحب الصلاحية أولًا.",
+  account_suspended: "حسابك موقوف. تواصل معنا بالبريد.",
+  profile_missing: "لا يوجد حساب في التطبيق بهذا البريد."
+};
+const AUTH = { "auth/invalid-credential": 1, "auth/wrong-password": 1, "auth/user-not-found": 1, "auth/invalid-email": 1 };
+const errText = (e) => (e && AUTH[e.code] ? "البريد أو كلمة السر غير صحيحة." : e && e.code === "auth/too-many-requests" ? "محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة." : null) || ERR[String(e && e.message || "").split(":")[0]] || "تعذّر تنفيذ الطلب. حاول مجددًا أو راسلنا بالبريد.";
+const when = (ts) => ts.toDate().toLocaleString("ar", { timeZone: "Africa/Khartoum", dateStyle: "long", timeStyle: "short" });
+
+async function refresh(user) {
+  for (const id of ["bin", "bdel", "bcan", "bout", "mail"]) $(id).hidden = true;
+  if (!user) { say("لم تسجّل الدخول بعد."); $("bin").hidden = false; $("mail").hidden = false; return; }
+  $("bout").hidden = false;
+  try {
+    const snap = await getDoc(doc(db, "users", user.uid));
+    if (!snap.exists()) { say("لا يوجد حساب في التطبيق بالبريد " + user.email + "."); return; }
+    const at = snap.get("deletionScheduledAt");
+    if (at) { say("حسابك (" + user.email + ") مجدول للحذف نهائيًا في " + when(at) + "."); $("bcan").hidden = false; }
+    else { say("الحساب: " + user.email); $("bdel").hidden = false; }
+  } catch (e) { say("تعذّر قراءة حالة الحساب. حاول مجددًا."); }
+}
+
+async function run(btn, fn) {
+  btn.disabled = true;
+  try { await fn(); } catch (e) { say(errText(e)); } finally { btn.disabled = false; }
+}
+$("bin").onclick = () => run($("bin"), () => signInWithPopup(auth, new GoogleAuthProvider()));
+$("bmail").onclick = () => run($("bmail"), () => signInWithEmailAndPassword(auth, $("em").value.trim(), $("pw").value));
+$("breset").onclick = () => run($("breset"), async () => {
+  const em = $("em").value.trim();
+  if (!em) { say("اكتب بريدك الإلكتروني أولًا."); return; }
+  try { await sendPasswordResetEmail(auth, em); } catch (e) { if (!e || e.code !== "auth/user-not-found") throw e; }
+  say("إن كان البريد مسجّلًا فستصلك رسالة لإعادة تعيين كلمة السر.");
+});
+$("bout").onclick = () => run($("bout"), () => signOut(auth));
+$("bdel").onclick = () => run($("bdel"), async () => {
+  if (!confirm("سيُحذف حسابك وبياناتك فورًا ونهائيًا وتفقد سجل طلباتك، ولا يمكن التراجع. متابعة؟")) return;
+  await httpsCallable(fns, "requestAccountDeletion")();
+  try { await signOut(auth); } catch (e) {}
+  say("تم حذف حسابك وبياناتك نهائيًا.");
+});
+$("bcan").onclick = () => run($("bcan"), async () => {
+  await httpsCallable(fns, "cancelAccountDeletion")();
+  await refresh(auth.currentUser);
+});
+onAuthStateChanged(auth, refresh);
+</script>
+  </Fragment>
+</DeleteAccountPage>

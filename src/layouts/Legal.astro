@@ -1,0 +1,50 @@
+---
+// قالب موحّد للصفحات القانونية (الخصوصية، الشروط، ...): ترويسة + عنوان + فهرس تلقائي + نص.
+import Base from './Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import '../styles/kit.css';
+import '../styles/brand.css';
+
+interface Props {
+  title: string;
+  heading: string;
+  description?: string;
+  canonical?: string;
+  updated?: string;
+  noindex?: boolean;
+}
+const { title, heading, description, canonical, updated, noindex } = Astro.props;
+
+// نرقّم عناوين الأقسام (h2) ونبني الفهرس منها وقت البناء
+let html = await Astro.slots.render('default');
+const sections: { id: string; text: string }[] = [];
+html = html.replace(/<h2>([\s\S]*?)<\/h2>/g, (_m, inner: string) => {
+  const id = `sec-${sections.length + 1}`;
+  sections.push({ id, text: inner.replace(/<[^>]+>/g, '').trim() });
+  return `<h2 id="${id}">${inner}</h2>`;
+});
+---
+<Base title={title} description={description} canonical={canonical} noindex={noindex}>
+  <SiteHeader current={canonical} />
+  <section class="page-hero">
+    <div class="container">
+      <h1>{heading}</h1>
+      {updated && <p class="updated">{updated}</p>}
+    </div>
+  </section>
+  <main class="container">
+    <article class="doc-card">
+      {sections.length >= 4 && (
+        <details class="toc" open>
+          <summary>محتويات الصفحة</summary>
+          <ol>
+            {sections.map((s) => (<li><a href={`#${s.id}`}>{s.text}</a></li>))}
+          </ol>
+        </details>
+      )}
+      <Fragment set:html={html} />
+    </article>
+  </main>
+  <SiteFooter />
+</Base>

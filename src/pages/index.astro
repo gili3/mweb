@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { brand } from '../brand';
+import '../styles/kit.css';
+import '../styles/brand.css';
+import '../styles/home.css';
+
+const apps = [
+  {
+    tag: 'للزبائن',
+    name: 'مقضي',
+    text: 'اطلب من المتاجر القريبة منك وتابع طلبك حتى يصلك.',
+    items: ['تصفّح المتاجر والفئات والعروض', 'السلة والمفضلة والبحث', 'دردشة الطلب مع التاجر والموصّل', 'تقييم الطلب وتقديم الشكاوى'],
+  },
+  {
+    tag: 'للتجار والمناديب والإدارة',
+    name: 'مقضي للشركاء',
+    text: 'تطبيق واحد لإدارة الطلبات من التجهيز إلى التسليم.',
+    items: ['التاجر: استقبال الطلبات وإدارة المنتجات والعروض', 'المندوب: استلام الطلبات وتوصيلها', 'الإدارة: المدفوعات والشكاوى والتقارير'],
+  },
+];
+const steps = ['اختر متجرك ومنتجاتك', 'أكّد طلبك', 'تابع حالته وتحدّث مع التاجر', 'استلمه وقيّمه'];
+---
+<Base
+  title="مقضي — منصة توصيل محلية"
+  description="مقضي منصة توصيل محلية تربط الزبائن بالمتاجر القريبة منهم. تطبيق للزبائن وتطبيق للتجار والمناديب."
+  canonical=""
+>
+  <SiteHeader />
+
+  <section class="hero">
+    <div class="container">
+      <h1>اطلب من متاجر حيّك، ويصلك الطلب إلى بابك.</h1>
+      <p class="lede">{brand.tagline}.</p>
+      {brand.playUrl && <a class="btn" href={brand.playUrl} target="_blank" rel="noopener">تحميل التطبيق</a>}
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wide">
+      <div class="sec-head">
+        <h2>تطبيقان لخدمة الجميع</h2>
+        <p>للزبائن، وللشركاء الذين يجهّزون الطلبات ويوصّلونها</p>
+      </div>
+      <div class="apps">
+        {apps.map((a) => (
+          <article class="app-card">
+            <span class="tag">{a.tag}</span>
+            <h3>{a.name}</h3>
+            <p>{a.text}</p>
+            <ul>{a.items.map((i) => <li>{i}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:0">
+    <div class="wide">
+      <div class="sec-head"><h2>كيف يعمل؟</h2></div>
+      <ol class="steps">{steps.map((s) => <li>{s}</li>)}</ol>
+      <p class="note">الدفع نقداً للمندوب عند التسليم، أو بالتحويل مع رفع صورة الإيصال.</p>
+    </div>
+  </section>
+
+  <section class="sec contact">
+    <div class="container">
+      <h2>تواصل معنا</h2>
+      <p>للاستفسارات والدعم</p>
+      <a class="mail" href={`mailto:${brand.email}`}>{brand.email}</a>
+    </div>
+  </section>
+
+  <SiteFooter />
+</Base>
